@@ -9,7 +9,7 @@ import protect, { attachIdentity } from "./middleware/auth.middleware.js"
 import { proxyWithHeader } from "./utils/proxyWithHeader.js"
 import morgan from "morgan"
 
-const port = process.env.PORT
+const port = Number(process.env.PORT) || 10000
 const app = express()
 
 app.use(
