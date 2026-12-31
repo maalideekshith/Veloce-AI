@@ -4,7 +4,7 @@ import connectDb from "./config/db.js"
 import router from "./routes/agent.route.js"
 dotenv.config()
 
-const port = process.env.PORT
+const port = Number(process.env.PORT) || 10000
 
 const app = express()
 
