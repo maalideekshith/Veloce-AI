@@ -11,6 +11,7 @@ RUN cd services/auth && npm install
 
 COPY services/auth ./services/auth
 COPY shared ./shared
+RUN ln -s /etc/secrets/serviceAccountKey.json /app/services/auth/serviceAccountKey.json
 
 WORKDIR /app/services/auth
 
