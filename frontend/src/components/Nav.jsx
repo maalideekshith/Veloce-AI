@@ -83,9 +83,9 @@ function Nav({ onOpenBilling }) {
             <span>
               {credits}
               <span className='hidden sm:inline opacity-65'>/{totalCredits}</span>
-              <span className='hidden sm:inline ml-1 opacity-80'>
-                {isGuest ? 'free' : 'cr'}
-              </span>
+              {isGuest && (
+                <span className='hidden sm:inline ml-1 opacity-80'>free</span>
+              )}
             </span>
           </button>
         )}

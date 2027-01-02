@@ -327,9 +327,12 @@ function SideBar() {
                   <p className='text-[13px] font-semibold text-slate-100 truncate leading-tight'>
                     {userData?.name || 'User'}
                   </p>
-                  <p className='text-[11.5px] text-slate-400 mt-0.5 capitalize truncate tabular-nums'>
-                    {planLabel} plan
-                    {credits !== null ? ` · ${credits} cr` : ''}
+                  <p className='text-[11.5px] text-slate-400 mt-0.5 truncate tabular-nums'>
+                    {credits !== null ? (
+                      `${credits}/${totalCredits} credits`
+                    ) : (
+                      <span className='capitalize'>{planLabel} plan</span>
+                    )}
                   </p>
                 </div>
                 <div className='flex items-center gap-0.5 shrink-0'>
