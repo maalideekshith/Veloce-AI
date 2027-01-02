@@ -1,7 +1,6 @@
+import "dotenv/config"
 import express from "express"
-import dotenv from "dotenv"
 import proxy from "express-http-proxy"
-dotenv.config()
 import cors from "cors"
 import cookieParser from "cookie-parser"
 import { getCurrentUser } from "./controllers/user.controller.js"
@@ -11,6 +10,7 @@ import morgan from "morgan"
 
 const port = Number(process.env.PORT) || 10000
 const app = express()
+app.set("trust proxy", 1)
 
 app.use(
   cors({
@@ -25,6 +25,10 @@ app.use(cookieParser())
 app.use(
   "/api/auth",
   proxy(process.env.AUTH_SERVICE, {
+    proxyReqOptDecorator: (proxyReqOpts, srcReq) => {
+      proxyReqOpts.headers["x-forwarded-proto"] = srcReq.protocol
+      return proxyReqOpts
+    },
     userResDecorator: async (proxyRes, proxyResData, userReq) => {
       if (userReq.path === "/login" && proxyRes.statusCode === 200) {
         try {

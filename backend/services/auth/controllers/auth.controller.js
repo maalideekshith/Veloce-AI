@@ -4,6 +4,7 @@ import { app } from "../config/firebase.js"
 import User from "../models/user.model.js"
 import Guest from "../models/guest.model.js"
 import redis from "../../../shared/redis/redis.js"
+import { getCookieOptions } from "../../../shared/cookies/cookieOptions.js"
 
 const GUEST_COOKIE_NAME = "veloce_guest"
 const GUEST_COOKIE_MAX_AGE = 365 * 24 * 60 * 60 * 1000 // 1 year
@@ -221,18 +222,15 @@ export const login = async (req, res) => {
       SESSION_TTL_SECONDS
     )
 
-    res.cookie("session", sessionId, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge: SESSION_TTL_SECONDS * 1000,
-    })
+    res.cookie(
+      "session",
+      sessionId,
+      getCookieOptions(req, {
+        maxAge: SESSION_TTL_SECONDS * 1000,
+      })
+    )
 
-    res.clearCookie(GUEST_COOKIE_NAME, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-    })
+    res.clearCookie(GUEST_COOKIE_NAME, getCookieOptions(req))
 
     return res.status(200).json({
       ...sessionPayload,
@@ -251,11 +249,7 @@ export const logOut = async (req, res) => {
       await redis.del(`session-${sessionId}`)
     }
 
-    res.clearCookie("session", {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-    })
+    res.clearCookie("session", getCookieOptions(req))
     return res.status(200).json({ message: "logout successfully" })
   } catch (error) {
     return res.status(500).json({ message: `logout error ${error}` })

@@ -9,27 +9,42 @@ import { setArtifacts, setMessages } from '../redux/messageSlice'
 
 function ChatArea() {
   const { selectedConversation } = useSelector((state) => state.conversation)
+  const { isLoading } = useSelector((state) => state.message)
   const dispatch = useDispatch()
   const [promptValue, setPromptValue] = useState('')
   const [selectedAgent, setSelectedAgent] = useState('Auto')
   const [showBilling, setShowBilling] = useState(false)
   const textareaRef = useRef(null)
+  const isLoadingRef = useRef(isLoading)
+  const selectedConversationId = selectedConversation?._id
 
   useEffect(() => {
+    isLoadingRef.current = isLoading
+  }, [isLoading])
+
+  useEffect(() => {
+    if (!selectedConversationId || isLoadingRef.current) return
+
+    let cancelled = false
     const getMesg = async () => {
-      if (selectedConversation) {
-        if (selectedConversation.title == 'New Chat') return
-        const data = await getMessages(selectedConversation?._id)
-        dispatch(setMessages(Array.isArray(data) ? data : []))
-        const latestArtifactMessage = Array.isArray(data)
-          ? [...data].reverse().find((msg) => msg.artifacts && msg.artifacts.length > 0)
-          : null
-        dispatch(setArtifacts(latestArtifactMessage?.artifacts || []))
-      }
+      dispatch(setMessages([]))
+      dispatch(setArtifacts([]))
+      const data = await getMessages(selectedConversationId)
+      if (cancelled) return
+      const messages = Array.isArray(data) ? data : []
+      dispatch(setMessages(messages))
+      const latestArtifactMessage = [...messages]
+        .reverse()
+        .find((msg) => msg.artifacts && msg.artifacts.length > 0)
+      dispatch(setArtifacts(latestArtifactMessage?.artifacts || []))
     }
 
     getMesg()
-  }, [selectedConversation, dispatch])
+
+    return () => {
+      cancelled = true
+    }
+  }, [selectedConversationId, dispatch])
 
   const handleSelectPrompt = (prompt, agent) => {
     setPromptValue(prompt)

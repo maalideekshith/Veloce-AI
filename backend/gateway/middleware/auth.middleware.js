@@ -1,4 +1,5 @@
 import redis from "../../shared/redis/redis.js"
+import { getCookieOptions } from "../../shared/cookies/cookieOptions.js"
 
 const GUEST_COOKIE_NAME = "veloce_guest"
 const GUEST_COOKIE_MAX_AGE = 365 * 24 * 60 * 60 * 1000
@@ -56,12 +57,13 @@ export const attachIdentity = async (req, res, next) => {
     const result = await fetchGuestSession(rawGuestToken, String(clientIp))
 
     if (result.cookieToken) {
-      res.cookie(GUEST_COOKIE_NAME, result.cookieToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        maxAge: result.cookieMaxAge || GUEST_COOKIE_MAX_AGE,
-      })
+      res.cookie(
+        GUEST_COOKIE_NAME,
+        result.cookieToken,
+        getCookieOptions(req, {
+          maxAge: result.cookieMaxAge || GUEST_COOKIE_MAX_AGE,
+        })
+      )
     }
 
     req.user = result.guest
