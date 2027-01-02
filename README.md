@@ -161,16 +161,16 @@ flowchart TB
     DK_BILL -.->|"Packages"| SVC_BILLING
     COMPOSE -.->|"Local Dev"| REDIS
 
-    %% Subgraph Styles (Dual Light/Dark Theme Friendly)
-    style USER_LAYER fill:rgba(100,116,139,0.08),stroke:#64748b,stroke-width:2px
-    style FRONTEND fill:rgba(59,130,246,0.08),stroke:#3b82f6,stroke-width:2px
-    style GATEWAY fill:rgba(139,92,246,0.08),stroke:#8b5cf6,stroke-width:2px
-    style MICROSERVICES fill:rgba(16,185,129,0.07),stroke:#10b981,stroke-width:2px
-    style ORCHESTRATION fill:rgba(236,72,153,0.07),stroke:#ec4899,stroke-width:2px
-    style AGENTS fill:rgba(236,72,153,0.04),stroke:#f472b6,stroke-width:1.5px,stroke-dasharray:5 5
-    style DATA fill:rgba(245,158,11,0.08),stroke:#f59e0b,stroke-width:2px
-    style EXTERNAL fill:rgba(14,165,233,0.08),stroke:#0ea5e9,stroke-width:2px
-    style INFRA fill:rgba(71,85,105,0.08),stroke:#475569,stroke-width:2px,stroke-dasharray:6 4
+    %% Subgraph Styles (GitHub-safe hex colors)
+    style USER_LAYER fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#0f172a
+    style FRONTEND fill:#eff6ff,stroke:#3b82f6,stroke-width:2px,color:#1e3a8a
+    style GATEWAY fill:#f5f3ff,stroke:#8b5cf6,stroke-width:2px,color:#4c1d95
+    style MICROSERVICES fill:#ecfdf5,stroke:#10b981,stroke-width:2px,color:#064e3b
+    style ORCHESTRATION fill:#fdf2f8,stroke:#ec4899,stroke-width:2px,color:#831843
+    style AGENTS fill:#fce7f3,stroke:#f472b6,stroke-width:1.5px,stroke-dasharray:5 5,color:#831843
+    style DATA fill:#fffbeb,stroke:#f59e0b,stroke-width:2px,color:#78350f
+    style EXTERNAL fill:#f0f9ff,stroke:#0ea5e9,stroke-width:2px,color:#0c4a6e
+    style INFRA fill:#f1f5f9,stroke:#475569,stroke-width:2px,stroke-dasharray:6 4,color:#0f172a
 
     %% Node Color Palette
     classDef user fill:#334155,stroke:#1e293b,stroke-width:2px,color:#ffffff
