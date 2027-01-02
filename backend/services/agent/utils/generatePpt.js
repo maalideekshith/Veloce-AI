@@ -15,8 +15,8 @@ export const generatePpt = async (data) => {
     const ppt = new pptxgen()
     ppt.layout = "LAYOUT_WIDE"
     ppt.author = "Veloce AI"
-    ppt.title = data.title
-    ppt.subject = data.title
+    ppt.title = data?.title || "Presentation"
+    ppt.subject = data?.title || "Presentation"
     ppt.company = "Veloce AI"
     ppt.theme = {
         headFontFace: "Aptos",
@@ -28,13 +28,14 @@ export const generatePpt = async (data) => {
 
     addCover(ppt, data)
 
-    data?.slides?.forEach((s, i) => {
+    const slides = Array.isArray(data?.slides) ? data.slides : []
+    slides.forEach((s, i) => {
         addContentSlide(
             ppt,
-            s.title,
-            s.points,
+            s?.title || `Slide ${i + 1}`,
+            Array.isArray(s?.points) ? s.points : [],
             i + 1,
-            data.slides.length
+            slides.length
         )
     });
 
@@ -63,7 +64,7 @@ const addCover = (ppt, data) => {
         }
     })
 
-    slide.addText(data.title, {
+    slide.addText(data?.title || "Presentation", {
         x: 0.7,
         y: 1.7,
         w: 12,
@@ -74,7 +75,7 @@ const addCover = (ppt, data) => {
         fontSize: 28,
     })
 
-    slide.addText(data.subtitle, {
+    slide.addText(data?.subtitle || "", {
         x: 1,
         y: 2.8,
         w: 11.5,

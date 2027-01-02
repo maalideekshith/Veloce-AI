@@ -4,11 +4,15 @@ import { getFromS3 } from "../utils/getFromS3.js"
 import { uploadToS3 } from "../utils/uploadToS3.js"
 import { ensureCredits } from "../utils/deductCredits.js"
 import { checkAgentLimit } from "../config/agentLimit.js"
+import { assertS3Configured } from "../config/s3.js"
+import { parseJsonResponse } from "../utils/parseJsonResponse.js"
+import { formatAgentError } from "../utils/agentError.js"
 
 export const pdfAgent = async (state) => {
   try {
     await ensureCredits(state.userId, "pdf")
     await checkAgentLimit(state.userId, "pdf")
+    assertS3Configured()
 
     const llm = await getModel("pdf")
     const prompt = `
@@ -41,7 +45,17 @@ ${state.prompt}
 `
 
     const res = await llm.invoke(prompt)
-    const data = JSON.parse(res.content)
+    const data = parseJsonResponse(res.content, "PDF")
+    if (!Array.isArray(data.sections) || data.sections.length === 0) {
+      const err = new Error("AI model did not return any PDF sections.")
+      err.status = 502
+      err.data = {
+        success: false,
+        code: "INVALID_MODEL_OUTPUT",
+        message: err.message,
+      }
+      throw err
+    }
 
     const pdfBuffer = await generatePdf(data)
     const filename = `pdf-${Date.now()}.pdf`
@@ -62,12 +76,11 @@ _Link expires in 10 minutes._`,
     }
   } catch (error) {
     console.log(error)
+    const formatted = formatAgentError(error, "Failed to generate PDF.")
     return {
       ...state,
       failed: true,
-      errorStatus: error?.status || 500,
-      errorData: error?.data || null,
-      aiResponse: error?.data?.message || "Failed to generate PDF.",
+      ...formatted,
     }
   }
 }

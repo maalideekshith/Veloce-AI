@@ -15,44 +15,43 @@ const chunks=[]
 
 doc.on("data",(chunk)=>chunks.push(chunk))
 doc.on("end",()=>resolve(Buffer.concat(chunks)))
-doc.on("error",()=>reject)
+doc.on("error",(err)=>reject(err))
 
 //title
 doc
   .fontSize(28)
-  .text(data.title,{
+  .text(data?.title || "Document",{
     align:"center"
   })
   .fillColor("#111827")
 
-  if(data.subtitle){
+  if(data?.subtitle){
     doc.moveDown(0.5)
+    doc
+    .fontSize(12)
+    .text(data.subtitle,{
+      align:"center"
+    })
+    .fillColor("#6B7280")
   }
-
-  //subtitle
-
-  doc
-  .fontSize(12)
-  .text(data.subtitle,{
-    align:"center"
-  })
-  .fillColor("#6B7280")
 
 
   doc.moveDown(2)
 
   //sections
 
-  data?.sections?.forEach(s => {
+  const sections=Array.isArray(data?.sections)?data.sections:[]
+  sections.forEach(s => {
 
   doc
   .fontSize(18)
-  .text(s.heading)
+  .text(s?.heading || "")
   .fillColor("#111827")
 
   doc.moveDown(0.5)
 
-  s?.points?.forEach((p)=>{
+  const points=Array.isArray(s?.points)?s.points:[]
+  points.forEach((p)=>{
      
   doc
   .fontSize(12)

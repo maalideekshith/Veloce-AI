@@ -4,11 +4,16 @@ import { uploadToS3 } from "../utils/uploadToS3.js"
 import { getFromS3 } from "../utils/getFromS3.js"
 import { ensureCredits } from "../utils/deductCredits.js"
 import { checkAgentLimit } from "../config/agentLimit.js"
+import { assertS3Configured } from "../config/s3.js"
+import { formatAgentError } from "../utils/agentError.js"
+
+const IMAGE_TIMEOUT_MS = 30000
 
 export const visionAgent = async (state) => {
   try {
     await ensureCredits(state.userId, "vision")
     await checkAgentLimit(state.userId, "image")
+    assertS3Configured()
 
     const llm = await getModel("image")
     const res = await llm.invoke(`
@@ -37,11 +42,25 @@ ${state.prompt}
 
     const prompt = res.content.trim()
     const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}`
-    const imageRes = await axios.get(imageUrl, { responseType: "arraybuffer" })
-    const buffer = Buffer.from(imageRes.data)
+    const imageRes = await axios.get(imageUrl, {
+      responseType: "arraybuffer",
+      timeout: IMAGE_TIMEOUT_MS,
+    })
+    const contentType = String(imageRes.headers?.["content-type"] || "").toLowerCase()
+    const buffer = Buffer.from(imageRes.data || [])
+    if (!contentType.startsWith("image/") || buffer.length === 0) {
+      const err = new Error("Image provider did not return a valid image.")
+      err.status = 502
+      err.data = {
+        success: false,
+        code: "IMAGE_PROVIDER_ERROR",
+        message: err.message,
+      }
+      throw err
+    }
     const filename = `image-${Date.now()}.png`
 
-    await uploadToS3(filename, buffer, "image/png")
+    await uploadToS3(filename, buffer, contentType.split(";")[0] || "image/png")
     const downloadUrl = await getFromS3(filename, 24 * 60)
 
     return {
@@ -57,12 +76,11 @@ ${state.prompt}
     }
   } catch (error) {
     console.log(error)
+    const formatted = formatAgentError(error, "Failed to generate image.", "Image provider")
     return {
       ...state,
       failed: true,
-      errorStatus: error?.status || 500,
-      errorData: error?.data || null,
-      aiResponse: error?.data?.message || "Failed to generate image.",
+      ...formatted,
     }
   }
 }
